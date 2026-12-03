@@ -45,12 +45,8 @@ const SubscriptionAccount = ({ user }) => {
   }, []);
 
   const fetchInvoices = async () => {
-    // Simulate fetching invoices - replace with actual Stripe API call
-    setInvoices([
-      { id: 'INV-2024-002', date: '2024-02-15', amount: '$9.00', status: 'Paid', plan: 'Professional' },
-      { id: 'INV-2024-001', date: '2024-01-15', amount: '$9.00', status: 'Paid', plan: 'Professional' },
-      { id: 'INV-2023-012', date: '2023-12-15', amount: '$9.00', status: 'Paid', plan: 'Professional' },
-    ]);
+    // Invoices are empty until fetched from the configured billing provider.
+    setInvoices([]);
   };
 
   const loadAccountDetails = async () => {

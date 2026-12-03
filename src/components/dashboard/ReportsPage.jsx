@@ -6,35 +6,7 @@ const ReportsPage = () => {
   const [reportType, setReportType] = useState('weekly');
   const [emailAddress, setEmailAddress] = useState('');
 
-  const reports = [
-    {
-      id: 1,
-      title: 'Weekly Sales Report',
-      type: 'weekly',
-      generated: '2024-01-15',
-      size: '2.4 MB',
-      status: 'ready',
-      preview: ['Revenue: $45,230', 'Growth: +8.2%', 'Top Product: Widget X']
-    },
-    {
-      id: 2,
-      title: 'Monthly Performance',
-      type: 'monthly',
-      generated: '2024-01-01',
-      size: '5.1 MB',
-      status: 'ready',
-      preview: ['Total Revenue: $189,450', 'Customer Growth: +12%', 'Region: All']
-    },
-    {
-      id: 3,
-      title: 'Q4 Financial Analysis',
-      type: 'quarterly',
-      generated: '2023-12-31',
-      size: '8.7 MB',
-      status: 'ready',
-      preview: ['Profit Margin: 42%', 'YoY Growth: +15.3%', 'Expenses: -2.1%']
-    }
-  ];
+  const reports = [];
 
   const generateReport = () => {
     // Simulate report generation
@@ -141,6 +113,7 @@ const ReportsPage = () => {
         </div>
 
         <div className="divide-y divide-slate-100">
+          {reports.length === 0 && <p className="px-8 py-8 text-center text-slate-500">0 reports generated. Upload data to create your first report.</p>}
           {reports.map((report) => (
             <div key={report.id} className="px-8 py-6 hover:bg-slate-50 transition-colors">
               <div className="flex items-center justify-between">

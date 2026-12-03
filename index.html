@@ -24,6 +24,15 @@
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
+        html.dark { color-scheme: dark; }
+        html.dark body { background: #0f172a !important; color: #e2e8f0 !important; }
+        html.dark .glass-card { background: rgba(15, 23, 42, 0.82); border-color: rgba(71, 85, 105, 0.55); }
+        html.dark :is(.bg-white, .bg-gray-50, .bg-slate-50, .bg-\[\#fafafa\]) { background-color: #1e293b !important; }
+        html.dark :is(.bg-gray-100, .bg-slate-100, .bg-indigo-50, .bg-purple-50, .bg-blue-50) { background-color: #334155 !important; }
+        html.dark :is(.text-gray-900, .text-slate-900, .text-slate-800, .text-gray-800, .text-slate-700, .text-gray-700) { color: #e2e8f0 !important; }
+        html.dark :is(.text-gray-600, .text-slate-600, .text-gray-500, .text-slate-500) { color: #cbd5e1 !important; }
+        html.dark :is(.border-gray-100, .border-gray-200, .border-slate-100, .border-slate-200) { border-color: #475569 !important; }
+        html.dark :is(input, textarea, select) { background-color: #1e293b; color: #e2e8f0; border-color: #475569; }
         .gradient-text {
             background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
             -webkit-background-clip: text;
