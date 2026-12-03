@@ -35,11 +35,7 @@ const BillingSettings = ({ user }) => {
     }
   ];
 
-  const paymentHistory = [
-    { date: '2024-01-15', amount: '$79.00', status: 'Paid', invoice: 'INV-2024-001' },
-    { date: '2023-12-15', amount: '$79.00', status: 'Paid', invoice: 'INV-2023-012' },
-    { date: '2023-11-15', amount: '$29.00', status: 'Paid', invoice: 'INV-2023-011' }
-  ];
+  const paymentHistory = [];
 
   return (
     <div className="space-y-8">
@@ -126,6 +122,7 @@ const BillingSettings = ({ user }) => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
+                  {paymentHistory.length === 0 && <tr><td colSpan="5" className="px-6 py-8 text-center text-sm text-slate-500">No payments yet · $0 paid</td></tr>}
                   {paymentHistory.map((payment, idx) => (
                     <tr key={idx} className="hover:bg-slate-50">
                       <td className="px-6 py-4 text-sm text-slate-900">{payment.date}</td>
@@ -157,8 +154,8 @@ const BillingSettings = ({ user }) => {
                   <CreditCard className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <p className="font-bold text-slate-900">Visa ending in 4242</p>
-                  <p className="text-sm text-slate-500">Expires 12/2025</p>
+                  <p className="font-bold text-slate-900">No payment method saved</p>
+                  <p className="text-sm text-slate-500">$0 paid · Add a payment method when you subscribe</p>
                 </div>
               </div>
               <button className="text-sm text-indigo-600 font-bold hover:underline">

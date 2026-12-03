@@ -23,10 +23,17 @@ import ReportsPage from './src/components/dashboard/ReportsPage';
 import BillingSettings from './src/components/dashboard/BillingSettings';
 import SubscriptionAccount from './src/components/dashboard/SubscriptionAccount';
 import TestCheckout from './src/pages/TestCheckout';
+import ProfileSettings from './src/pages/ProfileSettings';
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('lumina-theme') === 'dark');
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    localStorage.setItem('lumina-theme', isDarkMode ? 'dark' : 'light');
+  }, [isDarkMode]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -98,7 +105,7 @@ const App: React.FC = () => {
   return (
     <Router>
       <div className="flex flex-col min-h-screen">
-        <Navbar user={user} onLogout={handleLogout} />
+        <Navbar user={user} onLogout={handleLogout} isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode((dark) => !dark)} />
         <main className="flex-grow">
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -111,6 +118,7 @@ const App: React.FC = () => {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/checkout" element={user ? <CheckoutPage /> : <Navigate to="/login" />} />
             <Route path="/test-checkout" element={<TestCheckout />} />
+            <Route path="/profile" element={user ? <ProfileSettings user={user} onNameUpdated={(name) => setUser((current) => current ? { ...current, name } : current)} /> : <Navigate to="/login" />} />
             
             {/* Dashboard with nested routes */}
             <Route 

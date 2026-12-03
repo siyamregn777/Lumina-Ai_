@@ -2,38 +2,7 @@ import React from 'react';
 import { TrendingUp, AlertTriangle, Lightbulb, BarChart } from 'lucide-react';
 
 const InsightsPage = () => {
-  const insights = [
-    {
-      id: 1,
-      type: 'trend',
-      title: 'Weekend Sales Surge',
-      description: 'Sales increase by 25% on Saturdays compared to weekdays',
-      impact: 'High',
-      confidence: '95%',
-      recommendation: 'Increase marketing spend on Fridays',
-      data: [65, 70, 75, 80, 85, 120, 115]
-    },
-    {
-      id: 2,
-      type: 'anomaly',
-      title: 'Unexpected Churn Spike',
-      description: 'Customer churn increased by 40% in the Northeast region',
-      impact: 'Critical',
-      confidence: '88%',
-      recommendation: 'Investigate regional service issues',
-      data: [5, 5, 6, 5, 7, 40, 6]
-    },
-    {
-      id: 3,
-      type: 'opportunity',
-      title: 'Underperforming Product',
-      description: 'Product C shows 60% lower sales than similar products',
-      impact: 'Medium',
-      confidence: '92%',
-      recommendation: 'Consider product optimization or promotion',
-      data: [120, 115, 110, 105, 100, 95, 90]
-    }
-  ];
+  const insights = [];
 
   const getInsightIcon = (type) => {
     switch (type) {
@@ -62,6 +31,12 @@ const InsightsPage = () => {
 
       {/* Insights Grid */}
       <div className="grid lg:grid-cols-3 gap-6">
+        {insights.length === 0 && (
+          <div className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-8 text-center">
+            <p className="text-lg font-semibold text-slate-900">0 insights</p>
+            <p className="mt-2 text-slate-500">Upload data to generate personalized trends and recommendations.</p>
+          </div>
+        )}
         {insights.map((insight) => (
           <div key={insight.id} className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
             <div className="flex items-start justify-between mb-4">
@@ -127,18 +102,7 @@ const InsightsPage = () => {
         </div>
 
         <div className="space-y-4">
-          <p className="text-slate-700">
-            Overall performance shows <span className="font-bold text-green-600">positive growth trends</span> with a 12.5% increase in revenue month-over-month.
-          </p>
-          <p className="text-slate-700">
-            <span className="font-bold text-red-600">Key areas for attention:</span> Customer churn in the Northeast region requires immediate investigation.
-          </p>
-          <p className="text-slate-700">
-            <span className="font-bold text-yellow-600">Opportunity identified:</span> Weekend sales show significant potential for increased marketing focus.
-          </p>
-          <p className="text-slate-700">
-            <span className="font-bold text-blue-600">Next steps recommended:</span> Focus on regional customer retention strategies and optimize weekend promotions.
-          </p>
+          <p className="text-slate-700">No data available yet. Revenue, trends, and recommendations are currently 0.</p>
         </div>
 
         <div className="flex space-x-4 mt-8">

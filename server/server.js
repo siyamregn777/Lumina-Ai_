@@ -9,18 +9,13 @@ import cors from 'cors';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load environment based on NODE_ENV
-const envFile = process.env.NODE_ENV === 'production' 
-  ? '.env.production' 
-  : '.env.development';
-
-dotenv.config({ 
-  path: path.join(__dirname, envFile) 
-});
+// Load the shared root .env file for both development and production.
+const envFile = path.resolve(__dirname, '..', '.env');
+dotenv.config({ path: envFile });
 
 console.log('=== SERVER STARTUP ===');
 console.log('Environment:', process.env.NODE_ENV);
-console.log('Loading from:', envFile);
+console.log('Loading environment from root .env');
 console.log('Frontend URL:', process.env.FRONTEND_URL);
 console.log('Port:', process.env.PORT);
 console.log('Stripe configured:', !!process.env.STRIPE_SECRET_KEY);

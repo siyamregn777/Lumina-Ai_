@@ -8,16 +8,13 @@ const RiskAlert = () => {
         <div className="p-2 bg-red-50 rounded-lg">
           <AlertTriangle className="w-5 h-5 text-red-600" />
         </div>
-        <span className="text-xs font-bold px-2 py-1 rounded-full bg-red-50 text-red-600">
-          High Risk
+        <span className="text-xs font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-600">
+          No data
         </span>
       </div>
       <h4 className="text-sm font-medium text-slate-500 mb-1">Risk Alert</h4>
-      <p className="text-2xl font-bold text-slate-900">3 Issues</p>
-      <p className="text-xs text-slate-400 mt-2">2 require immediate attention</p>
-      <button className="w-full mt-4 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-bold hover:bg-red-100">
-        View Details
-      </button>
+      <p className="text-2xl font-bold text-slate-900">0 Issues</p>
+      <p className="text-xs text-slate-400 mt-2">No risks detected</p>
     </div>
   );
 };

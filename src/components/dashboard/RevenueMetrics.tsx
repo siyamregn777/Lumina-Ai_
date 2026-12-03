@@ -15,7 +15,7 @@ const RevenueMetrics = () => {
       <div className="h-64 bg-gradient-to-b from-blue-50 to-indigo-50 rounded-xl flex items-center justify-center">
         <div className="text-center">
           <TrendingUp className="w-12 h-12 text-indigo-300 mx-auto mb-4" />
-          <p className="text-slate-500">Revenue chart will appear here</p>
+          <p className="text-slate-500">No revenue data yet · Total: $0</p>
         </div>
       </div>
     </div>

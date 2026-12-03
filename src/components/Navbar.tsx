@@ -1,18 +1,40 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Rocket, User as UserIcon, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
+import { Menu, X, Rocket, User as UserIcon, LayoutDashboard, LogOut, ShieldCheck, Sun, Moon, Settings, ChevronDown } from 'lucide-react';
 import { User, UserRole } from '../types/types';
 import { APP_NAME, NAV_LINKS } from '../../constants';
 
 interface NavbarProps {
   user: User | null;
   onLogout: () => void;
+  isDarkMode: boolean;
+  onToggleTheme: () => void;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
+const Navbar: React.FC<NavbarProps> = ({ user, onLogout, isDarkMode, onToggleTheme }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isMobileProfileOpen, setIsMobileProfileOpen] = useState(false);
   const location = useLocation();
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileProfileMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) setIsProfileOpen(false);
+      if (mobileProfileMenuRef.current && !mobileProfileMenuRef.current.contains(event.target as Node)) setIsMobileProfileOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsProfileOpen(false);
+    };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -45,6 +67,15 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
+              title={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
+              className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-all"
+            >
+              {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
             {user ? (
               <div className="flex items-center space-x-4">
                 {user.role === UserRole.ADMIN && (
@@ -63,18 +94,35 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
                   <LayoutDashboard className="w-4 h-4" />
                   <span>Dashboard</span>
                 </Link>
-                <button
-                  onClick={onLogout}
-                  className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-full transition-all"
-                  title="Logout"
-                >
-                  <LogOut className="w-5 h-5" />
-                </button>
-                <div className="flex items-center space-x-2 border-l pl-4 border-slate-200">
-                  <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center border border-indigo-200">
-                    <UserIcon className="w-4 h-4 text-indigo-600" />
-                  </div>
-                  <span className="text-sm font-semibold text-slate-900">{user.name.split(' ')[0]}</span>
+                <div className="relative border-l pl-4 border-slate-200" ref={profileMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsProfileOpen((open) => !open)}
+                    aria-haspopup="menu"
+                    aria-expanded={isProfileOpen}
+                    aria-label="Open profile menu"
+                    className="flex items-center space-x-2 rounded-full p-1.5 hover:bg-slate-100 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center border border-indigo-200">
+                      <UserIcon className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <span className="text-sm font-semibold text-slate-900">{user.name.split(' ')[0]}</span>
+                    <ChevronDown className="w-4 h-4 text-slate-500" />
+                  </button>
+                  {isProfileOpen && (
+                    <div role="menu" className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                      <div className="px-4 py-2 border-b border-slate-100">
+                        <p className="text-sm font-semibold text-slate-900 truncate">{user.name}</p>
+                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                      </div>
+                      <Link to="/profile" role="menuitem" onClick={() => setIsProfileOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                        <Settings className="w-4 h-4" /> Profile settings
+                      </Link>
+                      <button role="menuitem" onClick={() => { setIsProfileOpen(false); onLogout(); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
+                        <LogOut className="w-4 h-4" /> Log out
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             ) : (
@@ -93,7 +141,37 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
+          <div className="md:hidden flex items-center space-x-3">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
+              title={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
+              className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-all"
+            >
+              {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+            {user && (
+              <div className="relative" ref={mobileProfileMenuRef}>
+                <button type="button" onClick={() => setIsMobileProfileOpen((open) => !open)} aria-label="Open profile menu" aria-expanded={isMobileProfileOpen} className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center border border-indigo-200">
+                  <UserIcon className="w-4 h-4 text-indigo-600" />
+                </button>
+                {isMobileProfileOpen && (
+                  <div role="menu" className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                    <div className="px-4 py-2 border-b border-slate-100">
+                      <p className="text-sm font-semibold text-slate-900 truncate">{user.name}</p>
+                      <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                    </div>
+                    <Link to="/profile" role="menuitem" onClick={() => setIsMobileProfileOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                      <Settings className="w-4 h-4" /> Profile settings
+                    </Link>
+                    <button role="menuitem" onClick={() => { setIsMobileProfileOpen(false); onLogout(); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
+                      <LogOut className="w-4 h-4" /> Log out
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="text-slate-500 hover:text-indigo-600 focus:outline-none"
@@ -120,6 +198,10 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
             ))}
             {user ? (
               <>
+                <div className="px-3 py-3 border-b border-slate-200 mb-2">
+                  <p className="text-sm font-semibold text-slate-900">{user.name}</p>
+                  <p className="text-xs text-slate-500">{user.email}</p>
+                </div>
                 <Link
                   to="/dashboard"
                   className="block px-3 py-2 rounded-md text-base font-medium text-indigo-600 hover:bg-indigo-50"
@@ -127,15 +209,9 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
                 >
                   Dashboard
                 </Link>
-                <button
-                  onClick={() => {
-                    onLogout();
-                    setIsOpen(false);
-                  }}
-                  className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50"
-                >
-                  Logout
-                </button>
+                <Link to="/profile" className="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50" onClick={() => setIsOpen(false)}>
+                  Profile settings
+                </Link>
               </>
             ) : (
               <div className="pt-4 pb-2 border-t border-slate-200 mt-2 space-y-2 px-3">
