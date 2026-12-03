@@ -25,6 +25,48 @@ import SubscriptionAccount from './src/components/dashboard/SubscriptionAccount'
 import TestCheckout from './src/pages/TestCheckout';
 import ProfileSettings from './src/pages/ProfileSettings';
 
+const mapSupabaseUser = async (sbUser: any, setUser: React.Dispatch<React.SetStateAction<User | null>>) => {
+  const meta = sbUser.user_metadata || {};
+  let profileName = meta.full_name;
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', sbUser.id)
+    .maybeSingle();
+  profileName = profile?.full_name || profileName;
+
+  const plan = meta.subscription || SubscriptionPlan.FREE;
+  setUser({
+    id: sbUser.id,
+    email: sbUser.email || '',
+    name: profileName || sbUser.email?.split('@')[0] || 'User',
+    role: meta.role || UserRole.USER,
+    subscription: plan,
+    billingCycle: meta.billingCycle || BillingCycle.MONTHLY,
+    planStatus: meta.planStatus || PlanStatus.ACTIVE,
+    credits: meta.credits ?? (plan === SubscriptionPlan.FREE ? 10 : 1000),
+    maxCredits: meta.maxCredits ?? (plan === SubscriptionPlan.FREE ? 10 : 1000),
+    usage: {
+      aiQueries: meta.usage?.aiQueries ?? 0,
+      documentsUploaded: meta.usage?.documentsUploaded ?? 0,
+      storageUsed: meta.usage?.storageUsed ?? 0,
+      apiCalls: meta.usage?.apiCalls ?? 0,
+      teamMembers: meta.usage?.teamMembers ?? 0,
+    },
+    features: {
+      hasAdvancedAnalytics: meta.features?.hasAdvancedAnalytics ?? false,
+      hasPrioritySupport: meta.features?.hasPrioritySupport ?? false,
+      hasCustomBranding: meta.features?.hasCustomBranding ?? false,
+      hasAPIAccess: meta.features?.hasAPIAccess ?? false,
+      hasSSO: meta.features?.hasSSO ?? false,
+      hasOnPremise: meta.features?.hasOnPremise ?? false,
+      hasCustomModels: meta.features?.hasCustomModels ?? false,
+      hasSLA: meta.features?.hasSLA ?? false,
+    },
+  });
+};
+
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,7 +80,7 @@ const App: React.FC = () => {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
-        mapSupabaseUser(session.user);
+        void mapSupabaseUser(session.user, setUser);
       }
       setLoading(false);
     });
@@ -46,7 +88,7 @@ const App: React.FC = () => {
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) {
-        mapSupabaseUser(session.user);
+        void mapSupabaseUser(session.user, setUser);
       } else {
         setUser(null);
       }
@@ -54,40 +96,6 @@ const App: React.FC = () => {
 
     return () => subscription.unsubscribe();
   }, []);
-
-  const mapSupabaseUser = (sbUser: any) => {
-    const meta = sbUser.user_metadata || {};
-    const plan = meta.subscription || SubscriptionPlan.FREE;
-
-    setUser({
-      id: sbUser.id,
-      email: sbUser.email || '',
-      name: meta.full_name || sbUser.email?.split('@')[0] || 'User',
-      role: meta.role || UserRole.USER,
-      subscription: plan,
-      billingCycle: meta.billingCycle || BillingCycle.MONTHLY,
-      planStatus: meta.planStatus || PlanStatus.ACTIVE,
-      credits: meta.credits ?? (plan === SubscriptionPlan.FREE ? 10 : 1000),
-      maxCredits: meta.maxCredits ?? (plan === SubscriptionPlan.FREE ? 10 : 1000),
-      usage: {
-        aiQueries: meta.usage?.aiQueries ?? 0,
-        documentsUploaded: meta.usage?.documentsUploaded ?? 0,
-        storageUsed: meta.usage?.storageUsed ?? 0,
-        apiCalls: meta.usage?.apiCalls ?? 0,
-        teamMembers: meta.usage?.teamMembers ?? 0,
-      },
-      features: {
-        hasAdvancedAnalytics: meta.features?.hasAdvancedAnalytics ?? false,
-        hasPrioritySupport: meta.features?.hasPrioritySupport ?? false,
-        hasCustomBranding: meta.features?.hasCustomBranding ?? false,
-        hasAPIAccess: meta.features?.hasAPIAccess ?? false,
-        hasSSO: meta.features?.hasSSO ?? false,
-        hasOnPremise: meta.features?.hasOnPremise ?? false,
-        hasCustomModels: meta.features?.hasCustomModels ?? false,
-        hasSLA: meta.features?.hasSLA ?? false,
-      },
-    });
-  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();

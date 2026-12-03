@@ -2,6 +2,7 @@
 import { KeyRound, Mail, UserRound, ShieldCheck } from 'lucide-react';
 import { User } from '../types/types';
 import { supabase } from '../lib/supabase';
+import { saveProfileName } from '../lib/profile';
 
 interface ProfileSettingsProps {
   user: User;
@@ -30,13 +31,19 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ user, onNameUpdated }
     }
 
     setSavingProfile(true);
-    const { error: updateError } = await supabase.auth.updateUser({
+    const { data, error: updateError } = await supabase.auth.updateUser({
       data: { full_name: trimmedName },
     });
-    setSavingProfile(false);
-
     if (updateError) {
+      setSavingProfile(false);
       setError(updateError.message);
+      return;
+    }
+
+    const profileError = await saveProfileName(data.user.id, trimmedName);
+    setSavingProfile(false);
+    if (profileError) {
+      setError(`Your name was updated in authentication, but the profile table could not be updated: ${profileError.message}`);
       return;
     }
     onNameUpdated(trimmedName);
@@ -62,7 +69,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ user, onNameUpdated }
     }
 
     setSavingPassword(true);
-    const { error: verificationError } = await supabase.auth.signInWithPassword({
+    const { data: verifiedSession, error: verificationError } = await supabase.auth.signInWithPassword({
       email: user.email,
       password: currentPassword,
     });
@@ -70,6 +77,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ user, onNameUpdated }
     if (verificationError) {
       setSavingPassword(false);
       setError('Your current password is incorrect.');
+      return;
+    }
+
+    if (!verifiedSession.user) {
+      setSavingPassword(false);
+      setError('Could not verify the current account. Please sign in again.');
       return;
     }
 

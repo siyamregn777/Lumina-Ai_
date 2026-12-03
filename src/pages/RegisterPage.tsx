@@ -5,6 +5,7 @@ import { Rocket, Mail, Lock, User as UserIcon, ArrowRight, Check } from 'lucide-
 import { supabase } from '../lib/supabase';
 import { APP_NAME } from '../../constants';
 import { SubscriptionPlan, UserRole } from '../types/types';
+import { saveProfileName } from '../lib/profile';
 
 const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -12,6 +13,7 @@ const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,13 +24,20 @@ const RegisterPage: React.FC = () => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    setSuccess(null);
+    const fullName = name.trim();
+    if (!fullName) {
+      setError('Please enter your name.');
+      setIsLoading(false);
+      return;
+    }
     
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
-          full_name: name,
+          full_name: fullName,
           role: UserRole.USER,
           subscription: selectedPlan,
         }
@@ -39,8 +48,18 @@ const RegisterPage: React.FC = () => {
       setError(error.message);
       setIsLoading(false);
     } else {
-      // Supabase auto-logs in after signup depending on project settings
-      navigate('/dashboard');
+      if (data.user && data.session) {
+        const profileError = await saveProfileName(data.user.id, fullName);
+        if (profileError) {
+          setError(`Your account was created, but the profile could not be saved: ${profileError.message}`);
+          setIsLoading(false);
+          return;
+        }
+        navigate('/dashboard');
+      } else {
+        setSuccess('Account created. Check your email to confirm your account, then sign in.');
+        setIsLoading(false);
+      }
     }
   };
 
@@ -56,6 +75,12 @@ const RegisterPage: React.FC = () => {
           {error && (
             <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm font-medium border border-red-100">
               {error}
+            </div>
+          )}
+
+          {success && (
+            <div role="status" className="mb-6 p-4 bg-green-50 text-green-700 rounded-xl text-sm font-medium border border-green-100">
+              {success}
             </div>
           )}
 
@@ -97,6 +122,7 @@ const RegisterPage: React.FC = () => {
                 <input 
                   type="password" 
                   required
+                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"

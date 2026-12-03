@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Rocket, Mail, Lock, ArrowRight, Github } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { APP_NAME } from '../../constants';
+import { saveProfileName } from '../lib/profile';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -17,7 +18,7 @@ const LoginPage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
@@ -26,6 +27,13 @@ const LoginPage: React.FC = () => {
       setError(error.message);
       setIsLoading(false);
     } else {
+      const fullName = data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || 'User';
+      const profileError = await saveProfileName(data.user.id, fullName);
+      if (profileError) {
+        setError('Sign-in succeeded, but your profile is not ready yet. Please try again later.');
+        setIsLoading(false);
+        return;
+      }
       navigate('/dashboard');
     }
   };
